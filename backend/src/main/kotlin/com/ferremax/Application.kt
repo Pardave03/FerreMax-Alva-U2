@@ -65,6 +65,10 @@ data class Mensaje(
 private val despachos = mutableListOf<Despacho>()
 private val siguienteId = AtomicInteger(1)
 
+// RN-02: el almacén debe ser uno de los dos registrados. CENTRAL viene de la hoja;
+// NORTE es un nombre inventado para completar los dos almacenes.
+val ALMACENES_REGISTRADOS = setOf("CENTRAL", "NORTE")
+
 fun main() {
     embeddedServer(Netty, port = 8080, host = "0.0.0.0") {
         install(ContentNegotiation) {
@@ -86,6 +90,13 @@ fun main() {
                             campo = "cantidad",
                             mensaje = "La cantidad debe estar entre 1 y 500 unidades",
                         ),
+                    )
+                    return@post
+                }
+                if (nuevo.almacen !in ALMACENES_REGISTRADOS) {
+                    call.respond(
+                        HttpStatusCode.BadRequest,
+                        ErrorCampo(campo = "almacen", mensaje = "El almacén debe ser uno de los registrados: CENTRAL o NORTE"),
                     )
                     return@post
                 }
@@ -119,6 +130,13 @@ fun main() {
                     call.respond(
                         HttpStatusCode.BadRequest,
                         ErrorCampo(campo = "cantidad", mensaje = "La cantidad debe estar entre 1 y 500 unidades"),
+                    )
+                    return@put
+                }
+                if (cambios.almacen !in ALMACENES_REGISTRADOS) {
+                    call.respond(
+                        HttpStatusCode.BadRequest,
+                        ErrorCampo(campo = "almacen", mensaje = "El almacén debe ser uno de los registrados: CENTRAL o NORTE"),
                     )
                     return@put
                 }
